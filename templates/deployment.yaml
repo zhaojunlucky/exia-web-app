@@ -1,16 +1,16 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "exia-frontend-charts.fullname" . }}
+  name: {{ include "exia-web-app.fullname" . }}
   labels:
-    {{- include "exia-frontend-charts.labels" . | nindent 4 }}
+    {{- include "exia-web-app.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
     matchLabels:
-      {{- include "exia-frontend-charts.selectorLabels" . | nindent 6 }}
+      {{- include "exia-web-app.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       {{- with .Values.podAnnotations }}
@@ -18,7 +18,7 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       labels:
-        {{- include "exia-frontend-charts.labels" . | nindent 8 }}
+        {{- include "exia-web-app.labels" . | nindent 8 }}
         {{- with .Values.podLabels }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
@@ -27,7 +27,7 @@ spec:
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      serviceAccountName: {{ include "exia-frontend-charts.serviceAccountName" . }}
+      serviceAccountName: {{ include "exia-web-app.serviceAccountName" . }}
       {{- with .Values.podSecurityContext }}
       securityContext:
         {{- toYaml . | nindent 8 }}
