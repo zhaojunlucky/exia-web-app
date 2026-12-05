@@ -1,4 +1,4 @@
-# Default values for exia-frontend-charts.
+# Default values for exia-web-app.
 # This is a YAML-formatted file.
 # Declare variables to be passed into your templates.
 
@@ -56,31 +56,58 @@ service:
   # This sets the ports more information can be found here: https://kubernetes.io/docs/concepts/services-networking/service/#field-spec-ports
   port: 80
 
+# -- Create a Kong Gateway for this app
+# Requires Kong Ingress Controller with a GatewayClass matching gatewayClassName
 gateway:
+  # Gateway enabled.
   enabled: true
+  # Name of the Kong GatewayClass.
   gatewayClassName: kong-us
+  # Gateway annotations (e.g. Kong proxy service to publish).
+  annotations:
+    konghq.com/publish-service: kong-us/kong-us-gateway-proxy
+  # Listeners. TLS certificates must exist in the same namespace.
+  listeners:
+    - name: https
+      hostname: chart-example.local
+      port: 443
+      protocol: HTTPS
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - group: ""
+            kind: Secret
+            name: chart-example-tls
+      allowedRoutes:
+        namespaces:
+          from: Same
 # -- Expose the service via gateway-api HTTPRoute
 # Requires Gateway API resources and suitable controller installed within the cluster
 # (see: https://gateway-api.sigs.k8s.io/guides/)
 httpRoute:
   # HTTPRoute enabled.
   enabled: false
-  # HTTPRoute annotations.
-  annotations: {}
+  # HTTPRoute annotations (e.g. Kong-specific settings).
+  annotations:
+    konghq.com/strip-path: "false"
   # Which Gateways this Route is attached to.
-  parentRefs:
-  - name: gateway
-    sectionName: http
-    # namespace: default
+  # Defaults to the Gateway created by this chart (gateway.enabled).
+  # Set this list to attach to a shared Gateway instead:
+  # parentRefs:
+  #   - name: gateway
+  #     sectionName: https
+  #     namespace: default
+  parentRefs: []
   # Hostnames matching HTTP header.
   hostnames:
   - chart-example.local
-  # List of rules and filters applied.
+  # List of rules and filters applied. Each rule defaults to routing to this
+  # chart's service; override per rule with `backendRefs`.
   rules:
   - matches:
     - path:
         type: PathPrefix
-        value: /headers
+        value: /
   #   filters:
   #   - type: RequestHeaderModifier
   #     requestHeaderModifier:
@@ -89,6 +116,9 @@ httpRoute:
   #         value: this-is-the-only-value
   #       remove:
   #       - User-Agent
+  #   backendRefs:
+  #   - name: other-service
+  #     port: 80
   # - matches:
   #   - path:
   #       type: PathPrefix

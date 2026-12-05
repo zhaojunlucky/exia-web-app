@@ -2,6 +2,12 @@
 # This supports shell glob matching, relative path matching, and
 # negation (prefixed with !). Only one pattern per line.
 .DS_Store
+# Packaged chart output
+*.tgz
+dist/
+# Local tooling / AI assistant config
+.claude/
+.github/
 # Common VCS dirs
 .git/
 .gitignore

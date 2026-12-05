@@ -1,30 +1,20 @@
 {{- if .Values.gateway.enabled -}}
 {{- $fullName := include "exia-web-app.fullname" . -}}
-{{- $svcPort := .Values.service.port -}}
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
   name: {{ $fullName }}
   labels:
     {{- include "exia-web-app.labels" . | nindent 4 }}
-  {{- with .Values.httpRoute.annotations }}
+  {{- with .Values.gateway.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}
   {{- end }}
 spec:
-  gatewayClassName: {{ $gatewayClassName }}
+  gatewayClassName: {{ required "gateway.gatewayClassName must be set when gateway.enabled" .Values.gateway.gatewayClassName }}
+  {{- if not .Values.gateway.listeners }}
+  {{- fail "gateway.listeners must not be empty when gateway.enabled" }}
+  {{- end }}
   listeners:
-    - name: https
-      hostname: k8s-test.exia.app
-      port: 443
-      protocol: HTTPS
-      tls:
-        mode: Terminate
-        certificateRefs:
-          - group: ""
-            kind: Secret
-            name: k8s-exia-app-origin-tls
-      allowedRoutes:
-        namespaces:
-          from: Same
+    {{- toYaml .Values.gateway.listeners | nindent 4 }}
 {{- end }}

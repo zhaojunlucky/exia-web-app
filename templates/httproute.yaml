@@ -13,14 +13,20 @@ metadata:
   {{- end }}
 spec:
   parentRefs:
-    {{- with .Values.httpRoute.parentRefs }}
-      {{- toYaml . | nindent 4 }}
+    {{- if .Values.httpRoute.parentRefs }}
+    {{- toYaml .Values.httpRoute.parentRefs | nindent 4 }}
+    {{- else }}
+    - name: {{ $fullName }}
+      sectionName: https
     {{- end }}
   {{- with .Values.httpRoute.hostnames }}
   hostnames:
     {{- toYaml . | nindent 4 }}
   {{- end }}
   rules:
+    {{- if not .Values.httpRoute.rules }}
+    {{- fail "httpRoute.rules must not be empty when httpRoute.enabled" }}
+    {{- end }}
     {{- range .Values.httpRoute.rules }}
     {{- with .matches }}
     - matches:
@@ -30,9 +36,13 @@ spec:
       filters:
       {{- toYaml . | nindent 8 }}
     {{- end }}
+    {{- if .backendRefs }}
+      backendRefs:
+      {{- toYaml .backendRefs | nindent 8 }}
+    {{- else }}
       backendRefs:
         - name: {{ $fullName }}
           port: {{ $svcPort }}
-          weight: 1
+    {{- end }}
     {{- end }}
 {{- end }}
