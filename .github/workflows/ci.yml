@@ -83,4 +83,4 @@ jobs:
         uses: zhaojunlucky/exia-nora-push-action/helm@v1
         with:
           chart: ${{ env.CHART_FILE }}
-          image: nora.exia.app/exia-web-app:${{ env.CHART_TAG }}
+          image: nora.exia.app/exia-web-app-ci:${{ env.CHART_TAG }}
