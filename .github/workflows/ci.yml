@@ -3,12 +3,13 @@
 # follows exia-gitops/.github/workflows/validate-yaml.yml.
 #
 # Candidate builds only - runs for pull request changes. The packaged chart is
-# published to Nora as an OCI Helm artifact (oci://nora.exia.app/exia-web-app)
+# published to Nora as an OCI Helm artifact (oci://nora.exia.app/exia-web-app-ci)
 # via zhaojunlucky/exia-nora-push-action/helm (GitHub Actions OIDC, no stored
-# credentials). Nora's github-actions OIDC provider grants `write` to
-# repo:zhaojunlucky/* on pull_request; a separate main-branch workflow would
-# own real release builds under the ref:refs/heads/main pattern - see
-# exia-gitops/workloads/nora/values.yaml.
+# credentials), tagged pr-{pr}-1.0.{run} - the fixed tag convention
+# exia-artifact-promoter resolves after merge to promote the chart to
+# oci://nora.exia.app/exia-web-app:1.0.{run}. Nora's github-actions OIDC
+# provider grants `write` to repo:zhaojunlucky/* on pull_request; release
+# builds are owned by exia-artifact-promoter, not by this workflow.
 name: CI
 
 on:
@@ -67,20 +68,18 @@ jobs:
         run: |
           mkdir -p dist
           helm package . --destination dist/
-          echo "CHART_VERSION=$(grep '^version:' Chart.yaml | awk '{print $2}')" >> "$GITHUB_ENV"
           echo "CHART_FILE=$(ls dist/*.tgz)" >> "$GITHUB_ENV"
 
       - name: Compute chart tag
         run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            CHART_TAG="${CHART_VERSION}-pr.${{ github.event.pull_request.number }}.${{ github.run_number }}"
-          else
-            CHART_TAG="${CHART_VERSION}"
-          fi
+          # exia-artifact-promoter's fixed convention: pr-{pr}-1.0.{run},
+          # where run is this ci.yml workflow's run number. The promoter
+          # resolves exactly this tag in <repo>-ci after merge.
+          CHART_TAG="pr-${{ github.event.pull_request.number }}-1.0.${{ github.run_number }}"
           echo "CHART_TAG=$CHART_TAG" >> "$GITHUB_ENV"
 
       - name: Push chart to Nora
-        uses: zhaojunlucky/exia-nora-push-action/helm@v1
+        uses: zhaojunlucky/exia-nora-push-action/helm@v1.3.0
         with:
           chart: ${{ env.CHART_FILE }}
           image: nora.exia.app/exia-web-app-ci:${{ env.CHART_TAG }}
