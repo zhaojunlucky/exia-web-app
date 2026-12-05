@@ -5,7 +5,7 @@
 # Candidate builds only - runs for pull request changes. The packaged chart is
 # published to Nora as an OCI Helm artifact (oci://nora.exia.app/exia-web-app-ci)
 # via zhaojunlucky/exia-nora-push-action/helm (GitHub Actions OIDC, no stored
-# credentials), tagged pr-{pr}-1.0.{run} - the fixed tag convention
+# credentials), tagged 1.0.{run}-pr.{pr} (semver) - the fixed tag convention
 # exia-artifact-promoter resolves after merge to promote the chart to
 # oci://nora.exia.app/exia-web-app:1.0.{run}. Nora's github-actions OIDC
 # provider grants `write` to repo:zhaojunlucky/* on pull_request; release
@@ -72,10 +72,10 @@ jobs:
 
       - name: Compute chart tag
         run: |
-          # exia-artifact-promoter's fixed convention: pr-{pr}-1.0.{run},
-          # where run is this ci.yml workflow's run number. The promoter
-          # resolves exactly this tag in <repo>-ci after merge.
-          CHART_TAG="pr-${{ github.event.pull_request.number }}-1.0.${{ github.run_number }}"
+          # exia-artifact-promoter's fixed convention: 1.0.{run}-pr.{pr}
+          # (semver), where run is this ci.yml workflow's run number. The
+          # promoter resolves exactly this tag in <repo>-ci after merge.
+          CHART_TAG="1.0.${{ github.run_number }}-pr.${{ github.event.pull_request.number }}"
           echo "CHART_TAG=$CHART_TAG" >> "$GITHUB_ENV"
 
       - name: Push chart to Nora
