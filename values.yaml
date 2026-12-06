@@ -180,3 +180,16 @@ nodeSelector: {}
 tolerations: []
 
 affinity: {}
+
+# -- Optional per-deployment runtime config: renders a ConfigMap holding a
+# runtime-config.json file and mounts it into the container (replacing the
+# file baked into the image). For SPAs that read deploy-time settings at
+# startup. Static apps that need no runtime settings leave this disabled
+# (the default): nothing is rendered and the pod spec is unchanged.
+runtimeConfig:
+  # Runtime config enabled.
+  enabled: false
+  # Absolute file path inside the container where runtime-config.json is mounted.
+  mountPath: /usr/share/nginx/html/assets/runtime-config.json
+  # Content of the mounted runtime-config.json (JSON).
+  content: '{}'
