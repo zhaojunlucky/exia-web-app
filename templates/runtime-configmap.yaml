@@ -1,0 +1,11 @@
+{{- if .Values.runtimeConfig.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "exia-web-app.fullname" . }}-runtime-config
+  labels:
+    {{- include "exia-web-app.labels" . | nindent 4 }}
+data:
+  runtime-config.json: |
+    {{- .Values.runtimeConfig.content | nindent 4 }}
+{{- end }}
